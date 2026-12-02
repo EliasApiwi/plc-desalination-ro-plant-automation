@@ -1,6 +1,6 @@
 PYTHON ?= python3
 IEC2C  ?= iec2c
-IEC2C_LIB ?= /usr/local/lib/iec61131
+IEC2C_LIB ?=
 
 .PHONY: all check compile test lint clean
 

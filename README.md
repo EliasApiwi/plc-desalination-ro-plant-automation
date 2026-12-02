@@ -434,8 +434,13 @@ the message text and class live in one place.
 ```bash
 make check          # compile every POU with matiec, then run the rule tests
 make test           # pytest only
-make compile        # ST → C via matiec (needs iec2c on PATH)
+make compile        # ST → C via matiec (builds matiec if it is missing)
 ```
+
+`compile_st.sh` looks for `iec2c` in `$IEC2C`, on `PATH`, and in `/tmp/matiec*`. If none
+is found it clones and builds matiec into `.tools/matiec` (needs `git`, `autoconf`,
+`automake` and a C++ compiler, about 25 s on four cores); set `IEC2C_NO_BOOTSTRAP=1` to
+fail instead of building.
 
 `make check` runs `scripts/compile_st.sh`, which concatenates the DUTs, the five function
 blocks and `MAIN_PRG`, appends a `CONFIGURATION` with the `GVL_IO` globals and a 100 ms

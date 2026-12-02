@@ -1,4 +1,5 @@
 build/
+.tools/
 *.pyc
 __pycache__/
 .pytest_cache/

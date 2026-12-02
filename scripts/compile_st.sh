@@ -3,20 +3,50 @@
 #
 #   ./scripts/compile_st.sh            # build into build/
 #
-# matiec is not packaged on every distribution. Build it once with:
-#   git clone https://github.com/beremiz/matiec.git /tmp/matiec
-#   cd /tmp/matiec && autoreconf -i && ./configure && make -j4
-# then either put iec2c on PATH or point IEC2C at it.
+# The script looks for iec2c in $IEC2C, on PATH, then in the usual local
+# build locations. If it is missing it builds matiec once into .tools/, which
+# needs git, autoconf, automake and a C++ compiler (about a minute). Set
+# IEC2C_NO_BOOTSTRAP=1 to refuse that and fail instead.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-IEC2C="${IEC2C:-iec2c}"
-IEC2C_LIB="${IEC2C_LIB:-$(dirname "$(command -v "$IEC2C")")/lib}"
+tool_cache="$root/.tools/matiec"
 
-if ! command -v "$IEC2C" >/dev/null 2>&1; then
-    echo "iec2c not found - see the header of this script" >&2
-    exit 127
+find_iec2c() {
+    local candidate
+    for candidate in "${IEC2C:-}" iec2c \
+                     "$tool_cache/iec2c" /tmp/matiec/iec2c /tmp/matiec2/iec2c; do
+        if [ -n "$candidate" ] && command -v "$candidate" >/dev/null 2>&1; then
+            command -v "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+bootstrap_matiec() {
+    [ "${IEC2C_NO_BOOTSTRAP:-0}" = "1" ] && return 1
+    echo "iec2c not found; building matiec into $tool_cache" >&2
+    mkdir -p "$(dirname "$tool_cache")"
+    if [ ! -d "$tool_cache/.git" ]; then
+        git clone --depth 1 https://github.com/beremiz/matiec.git "$tool_cache" >&2 || return 1
+    fi
+    ( cd "$tool_cache" \
+      && autoreconf -i >/dev/null 2>&1 \
+      && ./configure >/dev/null 2>&1 \
+      && make -j"$(nproc 2>/dev/null || echo 2)" >/dev/null 2>&1 ) || return 1
+    [ -x "$tool_cache/iec2c" ]
+}
+
+if ! IEC2C_BIN="$(find_iec2c)"; then
+    if ! bootstrap_matiec; then
+        echo "iec2c not found and could not be built - see the header of this script" >&2
+        exit 127
+    fi
+    IEC2C_BIN="$tool_cache/iec2c"
 fi
+IEC2C="$IEC2C_BIN"
+IEC2C_LIB="${IEC2C_LIB:-$(dirname "$IEC2C")/lib}"
 
 out="$root/build"
 mkdir -p "$out"

@@ -1,3 +1,5 @@
+[![CI](https://github.com/iliasskjaja/plc-desalination-ro-plant-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/iliasskjaja/plc-desalination-ro-plant-automation/actions/workflows/ci.yml)
+
 # Seawater Desalination RO Plant — PLC Pumping & Dosing Automation
 
 IEC 61131-3 **Structured Text** control package for the high-pressure pumping and

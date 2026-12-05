@@ -527,3 +527,7 @@ harmless — TIA ignores it once the tag table exists. Set OB1's cycle to 100 ms
    digital transmitters* (3.6 / 20.5 mA thresholds).
 5. IEC 60534 / ISA-75 — control valve sizing and fail-safe position.
 6. Hydranautics / DOW — *RO membrane technical manual* (flux, ΔP and CIP limits).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Author: Iliass Kjaja, electrical engineering and automation student. This is a simulation and teaching project, not a certified engineering tool.
